@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        
+        h1 {
+            color: #1976d2;
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        h1::after {
+            content: "";
+            display: block;
+            width: 80px;
+            height: 3px;
+            background-color: #1976d2;
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+        
+        form {
+            background: #fff;
+            padding: 20px;
+            width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        form input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        form button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4caf50;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        form button:hover {
+            background-color: #43a047;
+        }
+        
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #1976d2;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .controls button:hover {
+            background-color: #1565c0;
+        }
+        
+        .show {
+            width: 350px;
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: #e3f2fd;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .show ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .show li {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .search-container {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .search-container input {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .search-container button {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            background-color: #ff9800;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .search-container button:hover {
+            background-color: #fb8c00;
+        }
+        
+        @media screen and (max-width: 400px) {
+            form,
+            .show {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Student Management System</h1>
+
+    <form id="studentForm">
+        <input type="text" placeholder="Enter Student Name" id="name" required>
+        <input type="text" placeholder="Enter Student City" id="city" required>
+        <input type="text" placeholder="Enter Course Name" id="course" required>
+        <input type="number" placeholder="Enter Course Fee" id="fees" required>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <div class="controls">
+        <button onclick="showStudent()">Show Students</button>
+        <button onclick="hideStudent()">Hide Students</button>
+    </div>
+
+    <div class="show">
+        <ul id="studentList"></ul>
+    </div>
+
+    <div class="search-container">
+        <input type="text" placeholder="Search Student" id="searchInput">
+        <button onclick="searchStudent()">Search</button>
+    </div>
+
+    <script>
+        const studentForm = document.getElementById("studentForm");
+        const studentList = document.getElementById("studentList");
+        const showDiv = document.querySelector(".show");
+        let students = [];
+
+        studentForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const city = document.getElementById("city").value.trim();
+            const course = document.getElementById("course").value.trim();
+            const fees = document.getElementById("fees").value.trim();
+
+            const student = {
+                name,
+                city,
+                course,
+                fees
+            };
+            students.push(student);
+
+            alert("Student added successfully!");
+            studentForm.reset();
+            renderStudents();
+        });
+
+        function renderStudents() {
+            studentList.innerHTML = "";
+            students.forEach((student, index) => {
+                const li = document.createElement("li");
+                li.innerHTML = `<strong>${student.name}</strong> - ${student.city} - ${student.course} - $${student.fees} 
+                                <button onclick="deleteStudent(${index})" style="margin-left:10px;background-color:#f44336;">Delete</button>`;
+                studentList.appendChild(li);
+            });
+        }
+
+        function showStudent() {
+            showDiv.style.display = "block";
+        }
+
+        function hideStudent() {
+            showDiv.style.display = "none";
+        }
+
+        function searchStudent() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            if (!query) {
+                renderStudents();
+                return;
+            }
+            const filtered = students.filter(student => student.name.toLowerCase().includes(query));
+            studentList.innerHTML = "";
+            filtered.forEach((student, index) => {
+                const li = document.createElement("li");
+                li.innerHTML = `<strong>${student.name}</strong> - ${student.city} - ${student.course} - $${student.fees} 
+                                <button onclick="deleteStudent(${index})" style="margin-left:10px;background-color:#f44336;">Delete</button>`;
+                studentList.appendChild(li);
+            });
+        }
+
+        function deleteStudent(index) {
+            if (confirm(`Are you sure you want to delete ${students[index].name}?`)) {
+                students.splice(index, 1);
+                renderStudents();
+            }
+        }
+    </script>
+</body>
+
+</html>
